@@ -16,8 +16,17 @@ function editar(fun: Funcionario) {
 
 function salvar() {
     if (validacao()) {
-        lista.value.push(funcionario.value)
-        funcionario.value = {} as Funcionario
+        if (fEdicao.value.nome) {
+            const index = lista.value.indexOf(fEdicao.value);
+            if (index > -1) {
+                lista.value[index] = funcionario.value
+                fEdicao.value = {} as Funcionario
+                funcionario.value = {} as Funcionario
+            }            
+        } else {
+            lista.value.push(funcionario.value)
+            funcionario.value = {} as Funcionario
+        }
         ordenar()
     }
 }
@@ -49,7 +58,7 @@ function validacao() {
         alert('Email inválido')
         return false
     }
-    if (lista.value.some(f => funcionario.value.email == f.email)) {
+    if (lista.value.some(f => funcionario.value.email == f.email && f.email != fEdicao.value.email)) {
         alert('Email já cadastrado')
         return false
     }
@@ -84,8 +93,8 @@ function validacao() {
                     <label>Salario</label>
                     <input v-model="funcionario.salario" type="number" class="form-control">
                 </div>
-                <select v-model="ordem" @change="ordenar">
-                    <option value="N">nome</option>
+                <select class="form-select mb-3" v-model="ordem" @change="ordenar">
+                    <option value="N">Nome</option>
                     <option value="C">Cargo</option>
                     <option value="S">Salário</option>
                 </select>
@@ -112,6 +121,9 @@ function validacao() {
                 <td>
                     <button @click="excluir(fun)" class="btn btn-danger">
                         Excluir
+                    </button>
+                    <button @click="editar(fun)" class="btn btn-warning">
+                        Editar
                     </button>
                 </td>
             </tr>
